@@ -4,7 +4,13 @@
       "name": "builder-jammy-buildpackless-tiny",
       "path": ".",
       "container_repository": "builder-jammy-buildpackless-tiny",
-      "test_runners": ["ubuntu-22.04", "ubuntu-22.04-arm"]
+      "test_runners": ["ubuntu-26.04", "ubuntu-26.04-arm"],
+      "test_data": [
+        {
+          "sample_dir": "nodejs/npm",
+          "test_dir": "smoke/testdata/nodejs"
+        }
+      ]
     }
   ]
 }
