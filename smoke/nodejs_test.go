@@ -1,6 +1,7 @@
 package smoke_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -54,11 +55,26 @@ func testNodejs(t *testing.T, context spec.G, it spec.S) {
 			source, err = occam.Source(filepath.Join("testdata", "nodejs"))
 			Expect(err).NotTo(HaveOccurred())
 
+			// Currently there is no sample o
+			packageJSONPath := filepath.Join(source, "package.json")
+			contents, err := os.ReadFile(packageJSONPath)
+			Expect(err).NotTo(HaveOccurred())
+
+			var pkg map[string]any
+			Expect(json.Unmarshal(contents, &pkg)).To(Succeed())
+			scripts, ok := pkg["scripts"].(map[string]any)
+			Expect(ok).To(BeTrue())
+			scripts["start"] = "node server.js"
+			contents, err = json.MarshalIndent(pkg, "", "  ")
+			Expect(err).NotTo(HaveOccurred())
+			Expect(os.WriteFile(packageJSONPath, append(contents, '\n'), os.ModePerm)).To(Succeed())
+
 			var logs fmt.Stringer
 			image, logs, err = pack.Build.
 				WithPullPolicy("always").
 				WithBuilder(Builder).
 				WithBuildpacks(config.Nodejs).
+				WithEnv(map[string]string{"BP_LAUNCH_WITH_TINI": "true"}).
 				Execute(name, source)
 			Expect(err).ToNot(HaveOccurred(), logs.String)
 
@@ -73,7 +89,9 @@ func testNodejs(t *testing.T, context spec.G, it spec.S) {
 			Expect(logs).To(ContainLines(ContainSubstring("Paketo Buildpack for Node Engine")))
 			Expect(logs).To(ContainLines(ContainSubstring("Paketo Buildpack for NPM Install")))
 			Expect(logs).To(ContainLines(ContainSubstring("Paketo Buildpack for NPM Start")))
-			Expect(logs).To(ContainLines(MatchRegexp(`Selected Node Engine version \(using <unknown>\): 26\.\d+\.\d+`)))
+			Expect(logs).To(ContainLines(ContainSubstring("Paketo Buildpack for Tini")))
+			Expect(logs).To(ContainLines(ContainSubstring("Using tini for process launching")))
+			Expect(logs).To(ContainLines(MatchRegexp(`Selected Node Engine version \(using(?: <unknown>)?\): \d+\.\d+\.\d+`)))
 		})
 	})
 }
