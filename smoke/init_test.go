@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/onsi/gomega/format"
 	"github.com/sclevine/spec"
 	"github.com/sclevine/spec/report"
 
@@ -18,6 +19,7 @@ var (
 
 	config struct {
 		Procfile string `json:"procfile"`
+		Nodejs   string `json:"nodejs"`
 	}
 )
 
@@ -26,6 +28,7 @@ func init() {
 }
 
 func TestSmoke(t *testing.T) {
+	format.MaxLength = 0
 	Expect := NewWithT(t).Expect
 
 	flag.Parse()
@@ -42,5 +45,6 @@ func TestSmoke(t *testing.T) {
 
 	suite := spec.New("Buildpackless Smoke", spec.Parallel(), spec.Report(report.Terminal{}))
 	suite("Procfile", testProcfile)
+	suite("Node.js", testNodejs)
 	suite.Run(t)
 }

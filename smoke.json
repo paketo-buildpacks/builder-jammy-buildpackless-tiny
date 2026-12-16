@@ -1,3 +1,4 @@
 {
-  "procfile" :  "docker://index.docker.io/paketobuildpacks/procfile"
+  "procfile" :  "docker://index.docker.io/paketobuildpacks/procfile",
+  "nodejs" :  "docker://index.docker.io/paketobuildpacks/nodejs"
 }
